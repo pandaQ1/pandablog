@@ -93,6 +93,9 @@ img { max-width: 100%; }
   padding-top: 20px;
   padding-bottom: 40px;
 }
+/* 首页箭头（#posts 锚点）的落点要让开粘性导航：否则第一篇文章会钻到毛玻璃导航栏正下方，
+   鼠标悬停卡片时的重绘会落在导航栏 backdrop-filter 的采样区里，Chromium 会出现局部重绘接缝（导航栏一块变暗） */
+#posts { scroll-margin-top: 75px; }
 
 /* ---------- 顶部导航（Argon navbar：全宽，透明悬浮，滚动后白条） ---------- */
 .site-header {
@@ -238,6 +241,8 @@ img { max-width: 100%; }
   background: rgba(33, 33, 33, .65);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  /* 提前把毛玻璃层固定成独立合成层，避免下方卡片重绘时连带重采样出错 */
+  will-change: backdrop-filter;
   border-bottom-color: rgba(255, 255, 255, .08);
   box-shadow: 0 4px 20px rgba(0, 0, 0, .22);
 }
@@ -364,11 +369,13 @@ img { max-width: 100%; }
 .post-card {
   position: relative;
   padding: 18px 22px;
-  transition: transform .18s ease, border-color .18s ease;
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
 /* 含文章标题链接的卡片才显示手型光标 */
 .post-card:has(.post-card-title a) { cursor: pointer; }
-.post-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+/* 悬停只用边框+阴影反馈，不用 transform 位移：位移会新建合成层，
+   与上方导航栏的 backdrop-filter 叠在一起会触发 Chromium 的局部重绘接缝 */
+.post-card:hover { border-color: var(--accent); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); }
 .post-card-title { margin: 0 0 8px; font-size: 1.18rem; }
 .post-card-title a { color: var(--text); }
 .post-card-title a:hover { color: var(--accent); }
@@ -466,8 +473,8 @@ img { max-width: 100%; }
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 14px;
 }
-.friend-card { padding: 16px 18px; transition: transform .18s ease, border-color .18s ease; }
-.friend-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.friend-card { padding: 16px 18px; transition: border-color .18s ease, box-shadow .18s ease; }
+.friend-card:hover { border-color: var(--accent); box-shadow: 0 10px 28px rgba(0, 0, 0, .28); }
 .friend-card .friend-name { font-weight: 600; color: var(--text); }
 .friend-card .friend-desc { margin: 4px 0 0; color: var(--text-secondary); font-size: .88rem; }
 
@@ -524,6 +531,7 @@ img { max-width: 100%; }
   .sidebar { position: static; order: 2; }
   .content { order: 1; }
   .header-inner { height: 60px; padding: 0 12px; gap: 8px; }
+  #posts { scroll-margin-top: 62px; }
   .site-title { font-size: 1.3rem; margin-right: 0; }
   .nav-toggle { display: flex; margin-left: auto; }
   /* 菜单收进汉堡下拉面板 */
